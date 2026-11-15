@@ -91,6 +91,10 @@ When a new convention is agreed in a chat, add it here in the same change.
 - Leave out red pepper flakes unless the recipe depends on the heat.
 - Leave salt and black pepper out of the list unless a specific quantity matters;
   mention them in the steps instead ("Season with salt to taste.").
+- When a quantity does matter, list it as "black pepper", not "pepper" (ambiguous).
+  Steps may say "salt and pepper".
+- List "salt", not "kosher salt" or "sea salt". Name the type only when it is
+  critical to the recipe.
 
 ## Steps
 - Numbered list. Imperative, full sentences ending in a period.

@@ -1,4 +1,4 @@
-# Creamy Mashed Potatoes
+# Mashed Potatoes
 
 ## Ingredients
 - 2 pounds Yukon Gold potatoes, peeled and cut into 1/2-inch dice

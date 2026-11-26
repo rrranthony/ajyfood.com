@@ -29,7 +29,7 @@ instruction, treat it as an intake and start without asking:
    recipe only; style-guide and other changes get a short summary instead.
 5. Apply tweaks given in plain language.
 6. Only on explicit approval: commit ("Add <Title> recipe", or "Update <Title>
-   recipe" for edits), push with `scripts/push.sh` in the Food Assistant folder,
+   recipe" for edits), push (see "Git from Claude's shell"),
    then check the live page.
 - If a link can't be read, ask for a screenshot.
 - No tags or frontmatter until the taxonomy and frontmatter decisions are made
@@ -64,12 +64,28 @@ instruction, treat it as an intake and start without asking:
 - Ask for file-deletion permission on the Food Assistant folder at the start;
   git can't clear its own lock files without it, and `build.py` can't clear
   `_site/` (the build fails partway with a PermissionError).
-- Push with `scripts/push.sh`. The GitHub token needs Contents and Workflows
+- The Mac-side token used by `scripts/push.sh` needs Contents and Workflows
   read/write.
-- The repo lives at `Food Assistant/ajyfood.com` on the Mac. Work on it there
-  through the device shell. Don't clone it in Claude's cloud container: that
-  side has no GitHub link, so it can't push.
+- The repo lives at `Food Assistant/ajyfood.com` on the Mac; drafts go there.
+- Pushing from Claude's cloud container works through the claude.ai GitHub
+  connection (first used 2026-11-26; replaces "don't clone in the cloud"):
+  attach `rrranthony/ajyfood.com` with push access, clone, set the git identity
+  (Anthony Young / rrranthony@users.noreply.github.com), commit,
+  `git push origin HEAD:main`. Afterwards `git pull --ff-only` in the Mac clone,
+  first moving aside untracked drafts with the same names. `scripts/push.sh`
+  from the Mac is the fallback.
 - Phone or Dispatch start: if `get_device_info` shows no connected folders, call `device_request_folder_access` for `/Users/anthony/Desktop/01 Projects/Food Assistant`. The Mac must be awake with the desktop app running. It was granted on 2026-10-24 (first try failed with no folders linked, second try worked).
+- `scripts/push.sh` rebases first and fails with "You have unstaged changes" if the
+  repo has an uncommitted edit (e.g. CLAUDE.md). Run `git stash` before it and
+  `git stash pop` after.
+- Before using `scripts/push.sh` from a phone-started chat, run
+  `curl -sI https://github.com | grep -i x-proxy-error`. `blocked-by-allowlist`
+  means the Mac shell can't reach GitHub; push from the cloud instead. It has
+  been intermittent (blocked 2026-10-24, reachable 2026-11-24); history in
+  tracker thread 11.
+- Token expiry: `Invalid username or token` on push means the GitHub token
+  expired. Regenerate it (Contents and Workflows read/write) and replace
+  `.secrets/github-token`.
 - Never print or Read `.secrets/github-token`; it ends up in the chat. Load it
   into a shell variable instead.
 - To re-clone: clone with the token, then reset `origin` to the plain

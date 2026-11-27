@@ -14,6 +14,7 @@ Table" toggle. The .table format is described in CLAUDE.md.
 split.html shows two recipes at once, each scrolling on its own.
 """
 import functools
+import hashlib
 import html
 import http.server
 import re
@@ -29,6 +30,8 @@ OUTPUT_DIR = ROOT / "_site"
 STATIC_FILES = ["style.css", "favicon.ico", "404.html"]
 TEMPLATE_NAME = "TEMPLATE.md"
 TABLE_SUFFIX = ".table"
+# Added to the stylesheet's address so browsers fetch it again when it changes.
+STYLE_VERSION = hashlib.md5((ROOT / "style.css").read_bytes()).hexdigest()[:8]
 
 PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -36,13 +39,13 @@ PAGE = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=__STYLE_VERSION__">
 </head>
 <body>
 {body}
 {footer}</body>
 </html>
-"""
+""".replace("__STYLE_VERSION__", STYLE_VERSION)
 
 RECIPE_FOOTER = (
     '<footer><br><a href="/index.html">Back to all recipes</a> · '

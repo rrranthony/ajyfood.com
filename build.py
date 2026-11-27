@@ -10,6 +10,8 @@ lists every recipe by its "# Title" line.
 
 A recipe with a sibling recipes.md/<slug>.table file also gets a "View as Recipe
 Table" toggle. The .table format is described in CLAUDE.md.
+
+split.html shows two recipes at once, each scrolling on its own.
 """
 import functools
 import html
@@ -42,7 +44,85 @@ PAGE = """<!DOCTYPE html>
 </html>
 """
 
-RECIPE_FOOTER = '<footer><br><a href="/index.html">Back to all recipes</a></footer>\n'
+RECIPE_FOOTER = (
+    '<footer><br><a href="/index.html">Back to all recipes</a> · '
+    '<a href="/split.html?a={slug}">Split view</a></footer>\n'
+)
+
+# Two recipes at once. The picks live in the address (?a=slug&b=slug), so a
+# reload keeps them. Each recipe page is fetched and shown in its own scroller.
+SPLIT_BODY = """<main class="split">
+<nav><a href="/index.html">All recipes</a></nav>
+<div class="panes">
+<section class="pane" data-key="a">
+<select aria-label="First recipe" autocomplete="off">
+{options}
+</select>
+<div class="pane-body"></div>
+</section>
+<section class="pane" data-key="b">
+<select aria-label="Second recipe" autocomplete="off">
+{options}
+</select>
+<div class="pane-body"></div>
+</section>
+</div>
+</main>
+"""
+
+SPLIT_SCRIPT = """<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  document.querySelectorAll(".pane").forEach(function (pane) {
+    var key = pane.dataset.key;
+    var select = pane.querySelector("select");
+    var body = pane.querySelector(".pane-body");
+    var latest = 0;
+
+    function message(text) {
+      body.innerHTML = "<p></p>";
+      body.firstChild.textContent = text;
+    }
+
+    function show() {
+      var slug = select.value;
+      var request = ++latest;
+      body.scrollTop = 0;
+      if (!slug) {
+        message("Choose a recipe above.");
+        return;
+      }
+      message("Loading...");
+      fetch("/recipes/" + slug)
+        .then(function (response) {
+          if (!response.ok) throw new Error(response.status);
+          return response.text();
+        })
+        .then(function (text) {
+          if (request !== latest) return;
+          var page = new DOMParser().parseFromString(text, "text/html");
+          page.querySelectorAll("footer, script, .view-toggle, .recipe-table").forEach(function (node) {
+            node.remove();
+          });
+          body.innerHTML = page.body.innerHTML;
+        })
+        .catch(function () {
+          if (request === latest) message("Couldn't load this recipe. Pick it again to retry.");
+        });
+    }
+
+    select.value = params.get(key) || "";
+    if (select.selectedIndex < 0) select.value = "";
+    select.addEventListener("change", function () {
+      params.set(key, select.value);
+      history.replaceState(null, "", "?" + params);
+      show();
+    });
+    show();
+  });
+})();
+</script>
+"""
 
 
 TABLE_VIEW = """<h1>{title}</h1>
@@ -275,7 +355,7 @@ def build():
         slug = source.stem
         title = recipe_title(text, slug)
         body, script = recipe_body(text, source, title)
-        page = PAGE.format(title=html.escape(title), body=body, footer=RECIPE_FOOTER + script)
+        page = PAGE.format(title=html.escape(title), body=body, footer=RECIPE_FOOTER.format(slug=slug) + script)
         (recipes_out / slug).write_text(page, encoding="utf-8")
         entries.append((title, slug))
 
@@ -283,9 +363,20 @@ def build():
     links = "\n".join(
         f'<li><a href="recipes/{slug}">{html.escape(title)}</a></li>' for title, slug in entries
     )
-    index_body = f"<h1>Recipes</h1>\n<ul>\n{links}\n</ul>"
+    index_body = (
+        f'<h1>Recipes</h1>\n<p><a href="/split.html">Split view: two recipes at once</a></p>\n'
+        f"<ul>\n{links}\n</ul>"
+    )
     (OUTPUT_DIR / "index.html").write_text(
         PAGE.format(title="Recipes", body=index_body, footer=""), encoding="utf-8"
+    )
+    options = "\n".join(
+        ['<option value="">Choose a recipe</option>']
+        + [f'<option value="{slug}">{html.escape(title)}</option>' for title, slug in entries]
+    )
+    (OUTPUT_DIR / "split.html").write_text(
+        PAGE.format(title="Split view", body=SPLIT_BODY.format(options=options), footer=SPLIT_SCRIPT),
+        encoding="utf-8",
     )
     print(f"Built {len(entries)} recipes into {OUTPUT_DIR}")
 

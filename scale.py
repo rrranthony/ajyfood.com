@@ -10,8 +10,12 @@ What scales:
 - Steps: amounts with a unit and counts of portions. Times, temperatures, pan
   sizes and per-item amounts ("per muffin", "at a time") don't.
 - Notes: only the "Serves"/"Makes" bullet.
-- Scaled spoon measures roll up into bigger units (4 teaspoons -> "1 tablespoon
-  plus 1 teaspoon", 12 tablespoons -> "3/4 cup"). 1x stays as written.
+- Scaled amounts keep the recipe's own unit, with the handier one in
+  parentheses when it's a tidy single amount: "12 tablespoons (3/4 cup)",
+  "32 ounces (2 pounds)". Big amounts gain a quiet hint too (quarts of broth,
+  sticks of butter, heads of garlic).
+- A pan or jar size named in the Steps becomes "Use four ... pans.".
+- 1x always reads exactly as written.
 """
 import html
 import re
@@ -116,6 +120,118 @@ def friendly(teaspoons, short):
     return " plus ".join(parts)
 
 
+def friendly_range(low, high, short):
+    """"3 to 6 teaspoons" -> "1 to 2 tablespoons", only if both ends stay simple."""
+    ends = [friendly(low, short), friendly(high, short)]
+    if any(" plus " in end for end in ends):
+        return None
+    (first, unit), (second, unit2) = (end.rsplit(" ", 1) for end in ends)
+    if unit.rstrip("s") == unit2.rstrip("s"):
+        return f"{first} to {second} {unit2}"
+    return None
+
+
+def range_edits(text, kind):
+    pattern = re.compile(rf"(?<![\w/.\-])({NUMBER}) to ({NUMBER})\s+((?:teaspoons?|tsp|tablespoons?|tbsp)\b)")
+    edits = []
+    for match in pattern.finditer(text):
+        low, high, unit = match.groups()
+        if kind == "step" and PER_ITEM.match(text, match.end(2)):
+            continue
+        size, short = TSP[unit.rstrip("s")], unit.rstrip("s") in ("tbsp", "tsp")
+        values = {1: match.group()}
+        for f in FACTORS[1:]:
+            original = f"{show(value(low) * f, False)} to {scaled_unit(value(high) * f, unit)}"
+            converted = friendly_range(value(low) * f * size, value(high) * f * size, short)
+            values[f] = with_hint(original, converted, text, match.start())
+        edits.append((*match.span(), values))
+    return edits
+
+
+def pounds(ounces):
+    """The pounds equivalent of 16 ounces or more."""
+    whole, rest = divmod(ounces, 16)
+    if rest % 4 == 0:
+        total = ounces / 16
+        return f"{show(total, False)} pound{'s' if total > 1 else ''}"
+    return f"{whole} pound{'s' if whole > 1 else ''} {show(rest, False)} ounces"
+
+
+def ounce_edits(text, kind):
+    pattern = re.compile(rf"(?<![\w/.\-])({NUMBER}) ounces?\b")
+    edits = []
+    for match in pattern.finditer(text):
+        if re.search(r"(?: to | or )$", text[:match.start()]):
+            continue
+        if kind == "step" and PER_ITEM.match(text, match.end(1)):
+            continue
+        amount = value(match.group(1))
+        values = {1: match.group()}
+        for f in FACTORS[1:]:
+            total = amount * f
+            values[f] = f"{show(total, '.' in match.group(1))} ounce{'s' if total > 1 else ''}"
+            if total >= 16 and total.denominator <= 8:
+                values[f] = with_hint(values[f], pounds(total), text, match.start())
+        edits.append((*match.span(), values))
+    return edits
+
+
+def helpful_extras(text):
+    """Small shopping and measuring hints that only appear once scaled up."""
+    edits = []
+
+    def add(position, hint):
+        values = {f: hint(f) if f > 1 else "" for f in FACTORS}
+        if any(values.values()):
+            edits.append((position, position, values))
+
+    garlic = re.match(rf"({NUMBER}) cloves garlic", text)
+    if garlic:
+        cloves = value(garlic.group(1))
+        def heads(f):
+            count = int(cloves * f / 10 + Fraction(1, 2))
+            return f" (about {count} heads)" if cloves * f >= 20 else ""
+        add(garlic.end(), heads)
+
+    butter = re.match(rf"({NUMBER}) (cups?|tablespoons?) (?:(?:un)?salted )?butter\b", text)
+    if butter:
+        size = value(butter.group(1)) * TSP[butter.group(2).rstrip("s")]
+        def sticks(f):
+            count = size * f / 24
+            if count.denominator != 1 or count < 1:
+                return ""
+            return f" ({count} stick{'s' if count > 1 else ''})"
+        add(butter.end(), sticks)
+
+    liquid = re.match(rf"({NUMBER}) cups? (?:[\w-]+ )?(?:broth|water|milk)\b", text)
+    if liquid:
+        cups = value(liquid.group(1))
+        def quarts(f):
+            total = cups * f
+            if total < 8 or (total / 2).denominator != 1:
+                return ""
+            return f" ({show(total / 4, False)} quarts)"
+        add(liquid.end(), quarts)
+    return edits
+
+
+def scaled_unit(number, unit):
+    """The amount in the recipe's own unit: (12, "tablespoon") -> "12 tablespoons"."""
+    unit = unit.rstrip("s")
+    if number > 1 and unit not in ("tbsp", "tsp"):
+        unit += "s"
+    return f"{show(number, False)} {unit}"
+
+
+def with_hint(original, converted, text, start):
+    """Keep the recipe's unit and add the other one, only if it's a tidy single amount."""
+    if converted is None or converted == original or " plus " in converted:
+        return original
+    if text.count("(", 0, start) > text.count(")", 0, start):
+        return f"{original}, or {converted}"
+    return f"{original} ({converted})"
+
+
 def measure_edits(text, kind):
     """Edits that replace a whole spoon measure, including "A plus B" ones."""
     pattern = re.compile(
@@ -135,15 +251,25 @@ def measure_edits(text, kind):
         if second:
             total += value(second) * TSP[units[1]]
         short = units[-1] in ("tbsp", "tsp")
-        edits.append((start, end, {
-            f: match.group() if f == 1 else friendly(total * f, short) for f in FACTORS
-        }))
+        butter = re.match(r"\s+(?:(?:un)?salted )?butter\b", text[end:])
+        values = {1: match.group()}
+        for f in FACTORS[1:]:
+            original = scaled_unit(value(first) * f, unit or unit2)
+            if second:
+                original = (f"{original if unit else show(value(first) * f, False)} plus "
+                            f"{scaled_unit(value(second) * f, unit2)}")
+            sticks = butter and (total * f / 24).denominator == 1
+            values[f] = original if sticks else with_hint(original, friendly(total * f, short), text, start)
+        edits.append((start, end, values))
     return edits
 
 
 def mark_text(text, kind):
     """Wrap the quantities in one run of plain text. kind: ingredient, step, yield."""
     edits = measure_edits(text, kind)
+    edits += range_edits(text, kind) + ounce_edits(text, kind)
+    if kind == "ingredient":
+        edits += helpful_extras(text)
     if kind == "ingredient" and text.startswith("Half an "):
         word = re.match(r"Half an (\w+)", text).group(1)
         edits.append((0, 7, {f: "Half an" if f == 1 else show(Fraction(f, 2), False) for f in FACTORS}))
@@ -213,13 +339,33 @@ def mark_recipe(body):
     return "".join(out)
 
 
-BAR = """<div class="scale-bar" role="group" aria-label="Recipe quantity" hidden>
-""" + "\n".join(
-    f'<button type="button" data-factor="{f}" aria-pressed="{str(f == 1).lower()}">{f}×</button>'
-    for f in FACTORS
-) + """
-<p class="scale-note" hidden>Times, temperatures, pan and jar sizes, and most notes are not adjusted.</p>
-</div>"""
+PAN = re.compile(r"(\d+x\d+(?:x[\d.]+)?-inch) (?:[\w-]+ )?(pan|dish)\b|(\d/\d-pint|\d-pint) (?:mason )?(jar)\b")
+WORDS = {2: "two", 3: "three", 4: "four"}
+
+
+def vessel_note(body):
+    """When a recipe names a pan or jar size, say how many the bigger batch needs."""
+    steps = body.partition("<h2>Steps</h2>")[2].partition("<h2>")[0]
+    match = PAN.search(re.sub(r"<[^>]+>", "", steps))
+    if not match:
+        return ""
+    size, noun = (match.group(1), match.group(2)) if match.group(1) else (match.group(3), match.group(4))
+    plural_noun = "dishes" if noun == "dish" else noun + "s"
+    totals = " Amounts in the steps are totals." if noun != "jar" else ""
+    values = {f: f"Use {WORDS[f]} {size} {plural_noun}.{totals}" if f > 1 else "" for f in FACTORS}
+    return f'<p class="scale-note">{span(values)}</p>'
+
+
+def scale_bar(body):
+    buttons = "".join(
+        f'<button type="button" data-factor="{f}" aria-pressed="{str(f == 1).lower()}">{f}×</button>'
+        for f in FACTORS
+    )
+    return (
+        f'<div class="scale-bar" role="group" aria-label="Recipe quantity" hidden>\n'
+        f'<div class="scale-buttons">{buttons}</div>\n{vessel_note(body)}\n</div>'
+    )
+
 
 # The chosen factor is kept in the address (?x=4), so a reload keeps it.
 SCRIPT = """<script>
@@ -234,7 +380,6 @@ SCRIPT = """<script>
     buttons.forEach(function (button) {
       button.setAttribute("aria-pressed", String(button.dataset.factor === factor));
     });
-    bar.querySelector(".scale-note").hidden = factor === "1";
   }
   buttons.forEach(function (button) {
     button.addEventListener("click", function () {
@@ -256,7 +401,8 @@ SCRIPT = """<script>
 
 def add_scaling(body):
     """The marked-up body with the buttons under the title, plus the page script."""
-    return mark_recipe(body).replace("</h1>", "</h1>\n" + BAR, 1), SCRIPT
+    marked = mark_recipe(body)
+    return marked.replace("</h1>", "</h1>\n" + scale_bar(body), 1), SCRIPT
 
 
 def report(slugs):

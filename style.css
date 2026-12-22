@@ -78,33 +78,36 @@ p {
 
 /* Quantity buttons (see scale.py) */
 .scale-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
   margin: -1rem 0 1rem;
 }
 
-.scale-bar button {
+.scale-buttons {
+  display: inline-flex;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.scale-buttons button {
   font: inherit;
-  font-size: 0.95rem;
-  color: #2a7ae2;
+  font-size: 0.9rem;
+  color: #555;
   background: none;
-  border: 1px solid #2a7ae2;
-  border-radius: 6px;
-  min-width: 52px;
-  min-height: 44px;
+  border: 0;
+  min-width: 48px;
+  min-height: 40px;
   cursor: pointer;
 }
 
-.scale-bar button[aria-pressed="true"] {
-  color: #fff;
-  background: #2a7ae2;
+.scale-buttons button[aria-pressed="true"] {
+  color: #111;
+  background: #eee;
+  font-weight: 600;
 }
 
 .scale-note {
-  flex-basis: 100%;
-  margin: 0;
-  color: #555;
+  margin: 0.4rem 0 0;
+  color: #666;
   font-size: 0.85rem;
 }
 

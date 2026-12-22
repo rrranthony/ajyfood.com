@@ -22,7 +22,7 @@ instruction, treat it as an intake and start without asking:
 2. Check `recipes.md/` for a similar recipe. If one exists, ask whether to update
    it or add a new one.
 3. Draft the recipe in house format, with the file name from the style guide.
-4. Show the draft and a "what changed" list: skipped items, substitutions,
+4. Check the scaled amounts (see "Quantity buttons"), then show the draft and a "what changed" list: skipped items, substitutions,
    merged or split steps, unit conversions, and anything inferred.
    Always paste the full recipe markdown in a code block in chat (the owner
    often reviews from a phone), and again after every revision. This is for the
@@ -63,9 +63,10 @@ instruction, treat it as an intake and start without asking:
 ## Quantity buttons (1× to 4×)
 - `scale.py` works out every scaled amount at build time; the page script only
   swaps text. Its docstring says what scales. The choice is kept in `?x=4`.
-- Units aren't converted (12 tablespoons stays 12 tablespoons). Recipe Table
-  view scales too; Split view has no buttons.
-- When adding a recipe, check it at 4×. An amount in a step needs a unit
+- Scaled spoon measures roll up into tablespoons and cups; 1× stays as written.
+  Recipe Table view scales too; Split view has no buttons.
+- **Every new or edited recipe:** run `python3 scale.py <slug>`, read each line
+  at 4×, and fix what's wrong (wording or `scale.py`) before asking for approval. An amount in a step needs a unit
   ("2 of the eggs" won't scale); phrase per-item amounts as "per ...".
 
 ## Split view

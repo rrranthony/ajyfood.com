@@ -11,6 +11,8 @@ lists every recipe by its "# Title" line.
 A recipe with a sibling recipes.md/<slug>.table file also gets a "View as Recipe
 Table" toggle. The .table format is described in CLAUDE.md.
 
+Each recipe has ×1 to ×4 quantity buttons (see scale.py).
+
 split.html shows two recipes at once, each scrolling on its own.
 """
 import functools
@@ -23,6 +25,8 @@ import sys
 from pathlib import Path
 
 from markdown import markdown
+
+from scale import add_scaling
 
 ROOT = Path(__file__).resolve().parent
 SOURCE_DIR = ROOT / "recipes.md"
@@ -104,7 +108,7 @@ SPLIT_SCRIPT = """<script>
         .then(function (text) {
           if (request !== latest) return;
           var page = new DOMParser().parseFromString(text, "text/html");
-          page.querySelectorAll("footer, script, .view-toggle, .recipe-table").forEach(function (node) {
+          page.querySelectorAll("footer, script, .view-toggle, .recipe-table, .scale-bar").forEach(function (node) {
             node.remove();
           });
           body.innerHTML = page.body.innerHTML;
@@ -358,6 +362,8 @@ def build():
         slug = source.stem
         title = recipe_title(text, slug)
         body, script = recipe_body(text, source, title)
+        body, scale_script = add_scaling(body)
+        script += scale_script
         page = PAGE.format(title=html.escape(title), body=body, footer=RECIPE_FOOTER.format(slug=slug) + script)
         (recipes_out / slug).write_text(page, encoding="utf-8")
         entries.append((title, slug))

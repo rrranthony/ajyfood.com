@@ -76,6 +76,38 @@ p {
   display: none !important;
 }
 
+/* Quantity buttons (see scale.py) */
+.scale-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: -1rem 0 1rem;
+}
+
+.scale-bar button {
+  font: inherit;
+  font-size: 0.95rem;
+  color: #2a7ae2;
+  background: none;
+  border: 1px solid #2a7ae2;
+  border-radius: 6px;
+  min-width: 52px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.scale-bar button[aria-pressed="true"] {
+  color: #fff;
+  background: #2a7ae2;
+}
+
+.scale-note {
+  flex-basis: 100%;
+  margin: 0;
+  color: #555;
+  font-size: 0.85rem;
+}
+
 /* Recipe Table view (recipes with a .table file) */
 .view-toggle {
   font: inherit;

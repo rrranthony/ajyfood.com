@@ -49,7 +49,10 @@ When a new convention is agreed in a chat, add it here in the same change.
 - When a recipe has two or more distinct components, group the ingredients under
   `### Component` headings inside Ingredients: sentence case, no colon
   (`### Yogurt sauce`). Order them in the order they're made.
-- Steps stay one numbered list. Name the component when a step works on it:
+- Steps are usually one numbered list. When a long recipe has parts that can be
+  worked on separately (dough, filling, icing), group them under `###` headings,
+  each numbered from 1; stage headings such as "Shape" and "Bake" are fine.
+- Name the component when a step works on it:
   "Whisk the dressing ingredients until smooth."
 
 ## Spelling

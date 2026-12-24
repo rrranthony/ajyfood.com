@@ -60,17 +60,33 @@ instruction, treat it as an intake and start without asking:
   differs from the recipe. Run `python3 build.py` before pushing a recipe or
   table change and fix any warning.
 
-## Quantity buttons (1× to 4×)
+## Quantity buttons (1/2× to 4×)
 - `scale.py` works out every scaled amount at build time; the page script only
-  swaps text. Its docstring says what scales. The choice is kept in `?x=4`.
+  swaps text. Its docstring says what scales. The choice is kept in `?x=4` (`?x=0.5`
+  for half). Half batches of 9x13 and 8x8 pans suggest a pan (`HALF_PANS`).
 - Goal (owner, 2026-12-22): scaling should feel taken care of. Convert or hint
   whatever a cook would otherwise have to work out, quietly; no extra UI or
   warnings. 1× stays exactly as written. Never swap a unit: keep the recipe's
   unit and add the conversion in parentheses.
   Recipe Table view scales too; Split view has no buttons.
 - **Every new or edited recipe:** run `python3 scale.py <slug>`, read each line
-  at 4×, and fix what's wrong (wording or `scale.py`) before asking for approval. An amount in a step needs a unit
+  at 1/2× and 4×, and fix what's wrong (wording or `scale.py`) before asking for approval. An amount in a step needs a unit
   ("2 of the eggs" won't scale); phrase per-item amounts as "per ...".
+
+## Grocery list and ingredient checklists
+- `groceries.html` adds up chosen recipes by store section. Recipe pages get two
+  buttons: "Grocery list" (check what you have, add the rest) and "Check off"
+  (getting ingredients out). `grocery.py` reads ingredient lines at build time;
+  `grocery.js` does the adding, rounding up to packages, and both pages' behavior.
+- `grocery-items.txt` is the catalog: store name, section (in store order) and
+  package size per ingredient. Its header explains the format. Package sizes are
+  estimates; correct them there.
+- **Every new or edited recipe:** `python3 build.py` prints a WARNING for an
+  ingredient the catalog doesn't know or can't convert. Add or fix its line, then
+  check with `python3 grocery.py <slug>`. A line naming several things to buy
+  goes in `SEVERAL` in `grocery.py`.
+- Lists are saved in the visitor's browser only (localStorage), so they don't
+  follow from laptop to phone. Checked-off "Check off" items last until the tab closes.
 
 ## Showcase log
 When a visible change ships, even a subtle one, add it to

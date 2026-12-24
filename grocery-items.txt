@@ -1,0 +1,274 @@
+# What each ingredient is called at the store, where it is, and how it's sold.
+# Read by grocery.py. Sections are in store order.
+#
+#   Name | words to look for in the ingredient line | sold as | one of them holds
+#
+# - Words: comma-separated phrases; the longest phrase found wins. Blank = the name.
+# - Sold as: blank = by count, "weight" = by the pound, otherwise the package.
+# - Holds: what one package covers, in any of cup, tbsp, tsp, oz, each, clove,
+#   bunch, head, stalk, slice, piece, sprig. Rough is fine; the page rounds up.
+#   When both cup and oz are given, cups also get a weight hint.
+
+## Produce
+Apples | apple | | cup=1
+Avocados | avocado | | tbsp=8
+Bananas | banana | | cup=0.5
+Basil | basil, basil leaves | bunch | cup=2
+Bell peppers, green | green bell pepper | | cup=1
+Bell peppers, red | red bell pepper | | cup=1
+Bok choy | bok choy | head |
+Broccoli | broccoli, broccoli florets | head | cup=4 oz=16
+Butternut squash | butternut squash | | oz=32
+Cabbage, green | green cabbage | | cup=8
+Cabbage, purple | purple cabbage | | cup=8
+Carrots | carrot | | cup=0.5
+Carrots, shredded | shredded carrots | bag | cup=3 oz=10
+Cauliflower | cauliflower, cauliflower florets | head | cup=5 oz=24
+Celery | celery | bunch | cup=4 stalk=8 each=8
+Cherry tomatoes | cherry tomatoes | pint | cup=2
+Cilantro | cilantro | bunch | cup=1.5
+Cucumbers | cucumber | | cup=2
+Dill | fresh dill, dill | bunch | cup=1
+Fennel | fennel bulb, fennel | |
+Fresh herbs (dill is best) | soft herbs | bunch | cup=1
+Garlic | garlic, cloves garlic | head | clove=10 tsp=10
+Ginger | ginger, piece ginger | small piece | piece=1 tbsp=2
+Green beans | green beans | weight |
+Green onions | green onions, scallions | bunch | cup=1 each=8
+Jalapeños | jalapeño | |
+Kale | kale, curly kale, kale leaves | bunch | cup=6 oz=8
+Lemongrass | lemongrass | stalk |
+Lemons | lemon, lemon juice, lemon zest, meyer lemon juice, meyer lemon zest | | tbsp=3
+Limes | lime, lime juice, lime wedges | | tbsp=2
+Makrut lime leaves | makrut lime leaves | pack |
+Mango | mango | |
+Medjool dates | medjool dates, dates | container | cup=1.5
+Mushrooms | mushrooms | container | cup=2.5 oz=8 each=10
+Onions, red | red onion | |
+Onions, white | white onion | | cup=1
+Onions, yellow | onion, yellow onion | | cup=1
+Parsley | parsley, fresh parsley leaves, flat-leaf parsley | bunch | cup=1.5
+Pineapple | pineapple | |
+Potatoes, russet | russet potatoes | | cup=1.5
+Potatoes, yellow | yukon gold potato, yellow potatoes | weight | cup=1 oz=6 each=0.75
+Romaine | romaine lettuce, romaine hearts, romaine | head |
+Shallots | shallot | |
+Spinach | spinach, baby spinach, fresh spinach | bag | cup=10 oz=10
+Strawberries | strawberries | container | cup=2.5 oz=16
+Sweet potatoes | sweet potato | | cup=1
+Thai basil | thai basil | bunch |
+Tomatoes | tomato | |
+Zucchini | zucchini | |
+
+## Dairy, eggs and cheese
+Butter, salted | salted butter | box (1 lb) | cup=2
+Butter, unsalted | butter, unsalted butter | box (1 lb) | cup=2
+Cheddar, shredded | cheddar, cheddar cheese, sharp cheddar cheese, shredded cheddar cheese | bag (8 oz) | cup=2 oz=8
+Cottage cheese | cottage cheese | tub (16 oz) | cup=2 oz=16
+Cream cheese | cream cheese | block (8 oz) | cup=1 oz=8
+Eggs | egg, egg whites | dozen | each=12
+Feta | feta | tub (6 oz) | cup=1.25 oz=6
+Greek yogurt | greek yogurt | tub | cup=4
+Half and half | half and half | pint | cup=2
+Heavy cream | heavy cream | pint | cup=2
+Kefir | kefir | bottle | cup=4
+Milk | milk | half gallon | cup=8
+Mozzarella, shredded | mozzarella, mozzarella cheese | bag (8 oz) | cup=2 oz=8
+Oat milk | oat milk | carton | cup=8
+Parmesan, grated | parmesan, parmesan cheese | tub (8 oz) | cup=2.5 oz=8
+Ricotta | ricotta, ricotta cheese | tub | cup=2 oz=15
+Sour cream | sour cream | tub (16 oz) | cup=2 oz=16
+Tofu, firm | tofu | block | cup=2.5 oz=14
+Tofu, silken | silken tofu | block | oz=12
+Tortellini | tortellini | pack (9 oz) | oz=9
+Yogurt, plain | yogurt, plain yogurt | tub | cup=4
+
+## Meat and seafood
+Bacon | bacon, slice bacon | pack | slice=12
+Beef, shaved | shaved beef | weight |
+Chicken breasts | chicken breast, skinless chicken breasts | weight |
+Chicken thighs | chicken thighs | weight |
+Chicken, ground | ground chicken | weight |
+Ground beef | ground beef | weight |
+Ground pork | ground pork | weight |
+Ground turkey | ground turkey | weight |
+Pork sausage, ground | pork sausage, sausage | weight |
+Pork shoulder, boneless | pork shoulder | weight |
+
+## Canned goods
+Applesauce, unsweetened | applesauce | jar | cup=2.5
+Artichoke hearts | artichoke hearts | can (14 oz) |
+Black beans | black beans | can (15 oz) |
+Cannellini beans | cannellini beans | can (15 oz) |
+Chicken broth | chicken broth | carton (32 oz) | cup=4
+Chickpeas | chickpeas, garbanzo beans | can (15 oz) |
+Coconut milk | coconut milk | can (13.5 oz) | cup=1.66
+Corn, canned | corn | can (15 oz) |
+Diced tomatoes | diced tomatoes, petite diced tomatoes | can (14.5 oz) |
+Green chiles, diced | green chiles | can (4 oz) |
+Marinara sauce | marinara sauce | jar (24 oz) |
+Pinto beans | pinto beans | can (15 oz) |
+Pimientos, diced | pimientos | jar (4 oz) |
+Salsa verde | salsa verde | jar (16 oz) |
+Tomato paste | tomato paste | can (6 oz) | tbsp=10
+Tomato sauce | tomato sauce | can (15 oz) |
+Vegetable broth | vegetable broth | carton (32 oz) | cup=4
+Whole peeled tomatoes | whole peeled tomatoes | can (28 oz) |
+
+## Pasta, grains and dry goods
+Arborio rice | arborio rice | bag | cup=4.5 oz=32
+Breadcrumbs, Italian-style | breadcrumbs, italian-style breadcrumbs | canister | cup=4
+Breadcrumbs, panko | panko breadcrumbs, panko | box | cup=4
+Brown rice, short grain | brown rice | bag | cup=13
+Chickpeas, dried | uncooked garbanzo beans | bag | cup=2.25 oz=16
+Croutons | croutons | bag |
+Grape-Nuts | grape-nuts | box | cup=4.5
+Noodles | noodles | pack |
+Oats, instant | instant oats | canister | cup=5
+Oats, rolled | oats, rolled oats, old-fashioned oats, old fashioned oats | canister (18 oz) | cup=6 oz=18
+Pasta, bucatini | bucatini | box (16 oz) | oz=16
+Pasta, elbow | elbow pasta | box (16 oz) | oz=16
+Pasta, farfalle | farfalle | box (16 oz) | oz=16
+Pasta, fettuccine | fettuccine | box (16 oz) | oz=16
+Pasta, orzo | orzo | box (16 oz) | cup=2.5 oz=16
+Pasta, spaghetti | spaghetti | box (16 oz) | oz=16
+Red lentils, dried | red lentils | bag (16 oz) | cup=2.25 oz=16
+Salt and vinegar chips | salt and vinegar chips | bag |
+Tortilla chips | tortilla chips | bag |
+
+## Nuts, seeds and dried fruit
+Almonds | almonds | bag | cup=2
+Chia seeds | chia seeds | bag | cup=2
+Coconut flakes, unsweetened | coconut flakes | bag | cup=3
+Coconut, shredded, unsweetened | coconut, shredded coconut | bag | cup=2.5
+Dried cranberries | dried cranberries | bag | cup=1.25
+Dried fruit | dried fruit | bag | cup=1.25
+Flaxseed, ground | flaxseed, flaxseed meal, ground flaxseed | bag | cup=4
+Goji berries | goji berries | bag | each=100
+Hemp seeds | hemp seeds | bag | cup=1.5
+Peanut butter | peanut butter | jar | cup=1.75
+Peanuts, roasted | peanuts | jar | cup=3
+Pecans, roasted | pecans | bag | cup=2
+Pepitas | pepitas | bag | cup=1.5
+Pine nuts | pine nuts | bag | cup=0.75
+Raisins | raisins | box | cup=2.5
+Sunflower seeds, raw | raw sunflower seeds | bag | cup=2
+Sunflower seeds, roasted | roasted sunflower seeds | bag | cup=2
+Tahini | tahini | jar | cup=1.75
+Walnuts | walnuts | bag | cup=2
+
+## Baking and spices
+Agave | agave | bottle | cup=1
+Almond flour | almond flour | bag | cup=4 oz=16
+Arrowroot powder | arrowroot | jar | tbsp=16
+Baking chocolate, unsweetened | baking chocolate | box (4 oz) | oz=4
+Baking powder | baking powder | can | tbsp=16
+Baking soda | baking soda | box | tbsp=32
+Bay leaves | bay leaves | jar | each=20
+Bread flour | bread flour | bag (5 lb) | cup=18 oz=80
+Brewer's yeast | brewer's yeast | container | cup=3
+Brown sugar | brown sugar | bag (2 lb) | cup=4.5 oz=32
+Cayenne pepper | cayenne pepper | jar | tbsp=8
+Chili powder | chili powder | jar | tbsp=8
+Chocolate chips, dark | dark chocolate chips | bag | cup=1.75
+Chocolate chips, semi-sweet | chocolate chips | bag | cup=2
+Cinnamon, ground | cinnamon | jar | tbsp=8
+Cocoa powder, unsweetened | cocoa powder, cacao powder | container | cup=2.5 oz=8
+Coconut sugar | coconut sugar | bag | cup=3
+Coriander, ground | coriander | jar | tbsp=8
+Corn starch | corn starch | box | cup=3.5
+Cumin, ground | cumin | jar | tbsp=8
+Dried basil | dried basil | jar | tbsp=8
+Dried chives | dried chives | jar | tbsp=8
+Dried dill | dried dill | jar | tbsp=8
+Dried mint | dried mint | jar | tbsp=8
+Dried oregano | dried oregano, oregano | jar | tbsp=8
+Dried rosemary | dried rosemary | jar | tbsp=8
+Dried thyme | dried thyme | jar | tbsp=8
+Flour, all-purpose | flour, all-purpose flour | bag (5 lb) | cup=18 oz=80
+Flour, whole wheat | whole wheat flour | bag (5 lb) | cup=18 oz=80
+Garlic powder | garlic powder | jar | tbsp=8
+Honey | honey | bottle | cup=1
+Italian seasoning | italian seasoning | jar | tbsp=8
+Maple syrup | maple syrup | bottle | cup=1.5
+Nutritional yeast | nutritional yeast | container | cup=2
+Oat flour | oat flour | bag | cup=5
+Onion powder | onion powder | jar | tbsp=8
+Paprika | paprika | jar | tbsp=8
+Pepper, black | black pepper, pepper, ground black pepper | jar | tbsp=8
+Peppermint extract | peppermint extract | bottle | tbsp=2
+Powdered sugar | powdered sugar | bag (2 lb) | cup=8 oz=32
+Salt | salt, sea salt, coarse sea salt, kosher salt | box | cup=3 oz=26
+Smoked paprika | smoked paprika | jar | tbsp=8
+Sugar | sugar | bag (4 lb) | cup=9 oz=64
+Turmeric, ground | turmeric | jar | tbsp=8
+Vanilla extract | vanilla extract | bottle | tbsp=8
+Yeast, active dry | active dry yeast | strip (3 packets) | tsp=6.75
+Yeast, instant | instant yeast | strip (3 packets) | oz=0.75 tsp=6.75
+
+## Oils, sauces and condiments
+Apple cider vinegar | apple cider vinegar | bottle | cup=2
+Bacon bits | bacon bits | bag | cup=1
+Balsamic vinegar | balsamic vinegar | bottle | cup=2
+Caesar dressing | caesar dressing | bottle |
+Chili crisp | chili crisp | jar | cup=0.75
+Cooking spray | cooking spray | can |
+Coconut oil | coconut oil | jar | cup=1.75
+Dijon mustard | dijon mustard | jar | cup=1
+Fish sauce | fish sauce | bottle | cup=0.75
+Hot sauce | hot sauce | bottle |
+Kalamata olives | kalamata olives | jar | cup=1.5
+Ketchup | ketchup | bottle | cup=2
+Mayonnaise | mayonnaise | jar | cup=3.75
+Miso paste, brown | miso paste, brown miso paste | tub | cup=1.5
+Mustard | mustard | bottle | cup=1
+Mustard, whole grain | whole grain mustard | jar | cup=1
+Neutral oil | neutral oil, vegetable oil | bottle | cup=4
+Olive oil | olive oil | bottle | cup=2 oz=16
+Olives, black | black olives | can |
+Pickle relish, sweet | pickle relish | jar | cup=1
+Pickled red onions | pickled red onions | jar |
+Red curry paste | red curry paste | jar (4 oz) | tbsp=8
+Red curry sauce, Trader Joe's | red curry sauce | jar | cup=1.4
+Red wine vinegar | red wine vinegar | bottle | cup=1.5
+Rice vinegar | rice vinegar | bottle | cup=1.5
+Sesame oil | sesame oil | bottle | cup=1
+Soy sauce | soy sauce | bottle | cup=1.25
+Sriracha | sriracha | bottle | cup=2
+Sun-dried tomatoes in oil | sun-dried tomatoes | jar | cup=1
+White vinegar | white vinegar, distilled white vinegar | bottle | cup=4
+White wine vinegar | white wine vinegar | bottle | cup=1.5
+Worcestershire sauce | worcestershire | bottle | cup=1.25
+
+## Bread
+Crusty bread | crusty bread | loaf |
+Naan | naan | pack |
+Pita bread | pita bread | pack |
+Sourdough bread | sourdough bread, sourdough | loaf | slice=14
+Spinach tortillas, large | spinach tortilla | pack |
+
+## Cheese and deli counter
+Castelvetrano olives, pitted | castelvetrano olives | container | cup=1.5
+Fresh mozzarella | fresh mozzarella | ball (8 oz) | oz=8
+Gruyère | gruyère | weight |
+Hummus | hummus | tub |
+Manchego | manchego | weight |
+Parmigiano Reggiano | parmigiano reggiano | block (8 oz) |
+Pizza dough | pizza dough ball, pizza dough | ball (8 oz) |
+Rotisserie chicken | rotisserie chicken | | cup=4 oz=16
+Salami | salami | weight |
+Trader Joe's Holiday Hash | holiday hash | container |
+Trader Joe's steamed lentils | steamed lentils | package |
+
+## Drinks
+Orange juice | orange juice | carton | cup=6
+Red wine | red wine | bottle | cup=3
+
+## Frozen
+Blueberries, frozen | frozen blueberries | bag | cup=3
+Corn, frozen | frozen corn, frozen white corn | bag (16 oz) | cup=3 oz=16
+Mango, frozen | frozen mango | bag | cup=3
+Wontons, frozen | wontons, frozen mini wontons | bag (24 oz) |
+
+## Not bought
+Water | water, cold water, lukewarm water, pasta cooking water | |

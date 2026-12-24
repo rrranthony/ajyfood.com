@@ -11,9 +11,12 @@ lists every recipe by its "# Title" line.
 A recipe with a sibling recipes.md/<slug>.table file also gets a "View as Recipe
 Table" toggle. The .table format is described in CLAUDE.md.
 
-Each recipe has ×1 to ×4 quantity buttons (see scale.py).
+Each recipe has 1/2× to 4× quantity buttons (see scale.py).
 
 split.html shows two recipes at once, each scrolling on its own.
+
+groceries.html adds up the ingredients of the chosen recipes into one list by
+store section (see grocery.py and grocery.js).
 """
 import functools
 import hashlib
@@ -26,16 +29,21 @@ from pathlib import Path
 
 from markdown import markdown
 
+from grocery import add_checklist, grocery_page, read_recipe
 from scale import add_scaling
 
 ROOT = Path(__file__).resolve().parent
 SOURCE_DIR = ROOT / "recipes.md"
 OUTPUT_DIR = ROOT / "_site"
-STATIC_FILES = ["style.css", "favicon.ico", "404.html"]
+STATIC_FILES = ["style.css", "grocery.js", "favicon.ico", "404.html"]
 TEMPLATE_NAME = "TEMPLATE.md"
 TABLE_SUFFIX = ".table"
-# Added to the stylesheet's address so browsers fetch it again when it changes.
-STYLE_VERSION = hashlib.md5((ROOT / "style.css").read_bytes()).hexdigest()[:8]
+
+
+def versioned(name):
+    """A file's address, changing with its content so browsers fetch it again."""
+    return f"/{name}?v={hashlib.md5((ROOT / name).read_bytes()).hexdigest()[:8]}"
+
 
 PAGE = """<!DOCTYPE html>
 <html lang="en">
@@ -43,18 +51,20 @@ PAGE = """<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
-<link rel="stylesheet" href="/style.css?v=__STYLE_VERSION__">
+<link rel="stylesheet" href="__STYLE__">
 </head>
 <body>
 {body}
 {footer}</body>
 </html>
-""".replace("__STYLE_VERSION__", STYLE_VERSION)
+""".replace("__STYLE__", versioned("style.css"))
 
 RECIPE_FOOTER = (
     '<footer><br><a href="/index.html">Back to all recipes</a> · '
-    '<a href="/split.html?a={slug}">Split view</a></footer>\n'
+    '<a href="/split.html?a={slug}">Split view</a> · '
+    '<a href="/groceries.html">Grocery list</a></footer>\n'
 )
+GROCERY_SCRIPT = f'<script src="{versioned("grocery.js")}"></script>\n'
 
 # Two recipes at once. The picks live in the address (?a=slug&b=slug), so a
 # reload keeps them. Each recipe page is fetched and shown in its own scroller.
@@ -108,7 +118,7 @@ SPLIT_SCRIPT = """<script>
         .then(function (text) {
           if (request !== latest) return;
           var page = new DOMParser().parseFromString(text, "text/html");
-          page.querySelectorAll("footer, script, .view-toggle, .recipe-table, .scale-bar").forEach(function (node) {
+          page.querySelectorAll("footer, script, .view-toggle, .recipe-table, .scale-bar, .check-tools").forEach(function (node) {
             node.remove();
           });
           body.innerHTML = page.body.innerHTML;
@@ -356,14 +366,17 @@ def build():
     for name in STATIC_FILES:
         shutil.copy2(ROOT / name, OUTPUT_DIR / name)
 
-    entries = []
+    entries, groceries = [], []
     for source in recipe_sources():
         text = source.read_text(encoding="utf-8")
         slug = source.stem
         title = recipe_title(text, slug)
         body, script = recipe_body(text, source, title)
         body, scale_script = add_scaling(body)
-        script += scale_script
+        records = read_recipe(ingredient_lines(text), slug)
+        body = add_checklist(body, records, slug)
+        script += scale_script + GROCERY_SCRIPT
+        groceries.append((title, slug, records))
         page = PAGE.format(title=html.escape(title), body=body, footer=RECIPE_FOOTER.format(slug=slug) + script)
         (recipes_out / slug).write_text(page, encoding="utf-8")
         entries.append((title, slug))
@@ -373,7 +386,8 @@ def build():
         f'<li><a href="recipes/{slug}">{html.escape(title)}</a></li>' for title, slug in entries
     )
     index_body = (
-        f'<h1>Recipes</h1>\n<p><a href="/split.html">Split view: two recipes at once</a></p>\n'
+        f'<h1>Recipes</h1>\n<p><a href="/split.html">Split view: two recipes at once</a><br>'
+        f'<a href="/groceries.html">Grocery list: shop for one or more recipes</a></p>\n'
         f"<ul>\n{links}\n</ul>"
     )
     (OUTPUT_DIR / "index.html").write_text(
@@ -385,6 +399,15 @@ def build():
     )
     (OUTPUT_DIR / "split.html").write_text(
         PAGE.format(title="Split view", body=SPLIT_BODY.format(options=options), footer=SPLIT_SCRIPT),
+        encoding="utf-8",
+    )
+    groceries.sort(key=lambda recipe: recipe[0].lower())
+    (OUTPUT_DIR / "groceries.html").write_text(
+        PAGE.format(
+            title="Grocery list",
+            body=grocery_page(groceries),
+            footer='<footer><a href="/index.html">Back to all recipes</a></footer>\n' + GROCERY_SCRIPT,
+        ),
         encoding="utf-8",
     )
     print(f"Built {len(entries)} recipes into {OUTPUT_DIR}")

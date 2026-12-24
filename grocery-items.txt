@@ -48,6 +48,7 @@ Onions, red | red onion | |
 Onions, white | white onion | | cup=1
 Onions, yellow | onion, yellow onion | | cup=1
 Parsley | parsley, fresh parsley leaves, flat-leaf parsley | bunch | cup=1.5
+Rosemary, fresh | fresh rosemary | package | tbsp=3
 Pineapple | pineapple | |
 Potatoes, russet | russet potatoes | | cup=1.5
 Potatoes, yellow | yukon gold potato, yellow potatoes | weight | cup=1 oz=6 each=0.75

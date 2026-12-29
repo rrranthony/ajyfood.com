@@ -284,6 +284,9 @@ body.table-view {
 
 /* Ingredient checklists on recipe pages (see grocery.js) */
 .check-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   margin: -0.25rem 0 1rem;
 }
 
@@ -302,14 +305,37 @@ body.table-view {
   cursor: pointer;
 }
 
-.check-tools > button {
-  margin-right: 0.4rem;
-}
-
-.check-tools > button[aria-pressed="true"] {
+.check-tools > button[aria-pressed="true"],
+.check-tools > button[aria-expanded="true"] {
   color: #111;
   background: #eee;
   font-weight: 600;
+}
+
+/* Measuring cups and spoons to get out (see measure.py) */
+.measures {
+  flex-basis: 100%;
+  display: flex;
+  gap: 1.5rem;
+}
+
+.measures h3 {
+  font-size: 0.95rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.measures ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.measures li {
+  margin: 0;
+}
+
+.measures li:has(.qty:empty),
+.measures div:not(:has(.qty:not(:empty))) {
+  display: none;
 }
 
 button.quiet {

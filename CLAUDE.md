@@ -74,7 +74,7 @@ instruction, treat it as an intake and start without asking:
   ("2 of the eggs" won't scale); phrase per-item amounts as "per ...".
 
 ## Grocery list and ingredient checklists
-- `groceries.html` adds up chosen recipes by store section. Recipe pages get two
+- `groceries.html` adds up chosen recipes by store section. Recipe pages get these
   buttons: "Grocery list" (check what you have, add the rest) and "Check off"
   (getting ingredients out). `grocery.py` reads ingredient lines at build time;
   `grocery.js` does the adding, rounding up to packages, and both pages' behavior.
@@ -87,6 +87,15 @@ instruction, treat it as an intake and start without asking:
   goes in `SEVERAL` in `grocery.py`.
 - Lists are saved in the visitor's browser only (localStorage), so they don't
   follow from laptop to phone. Checked-off "Check off" items last until the tab closes.
+
+## Measuring cups & spoons button
+- Recipe pages have an optional "Measuring cups & spoons" list of the measuring tools to get
+  out before the ingredients. `measure.py` works it out at build time from the
+  Ingredients and Steps, for each quantity button; its docstring has the rules
+  (liquid measuring cup from 1/4 cup, butter left out, which sizes the owner has).
+- Recipes with nothing measured get no button. Split view leaves it out.
+- **Every new or edited recipe:** check with `python3 measure.py <slug>`. A new
+  pourable ingredient goes in `LIQUIDS` in `measure.py`.
 
 ## Showcase log
 When a visible change ships, even a subtle one, add it to

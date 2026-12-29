@@ -149,6 +149,14 @@
       if (save(list)) location.href = "/groceries.html";
       else status.textContent = "This browser is blocking saved lists";
     });
+    var measures = tools.querySelector(".measures-toggle");
+    if (measures) {
+      measures.addEventListener("click", function () {
+        var panel = tools.querySelector(".measures");
+        panel.hidden = !panel.hidden;
+        measures.setAttribute("aria-expanded", String(!panel.hidden));
+      });
+    }
     tools.hidden = false;
   }
 

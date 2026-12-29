@@ -16,7 +16,8 @@ Each recipe has 1/2× to 4× quantity buttons (see scale.py).
 split.html shows two recipes at once, each scrolling on its own.
 
 groceries.html adds up the ingredients of the chosen recipes into one list by
-store section (see grocery.py and grocery.js).
+store section (see grocery.py and grocery.js). Recipe pages can also list the
+measuring cups and spoons to get out (see measure.py).
 """
 import functools
 import hashlib
@@ -30,6 +31,7 @@ from pathlib import Path
 from markdown import markdown
 
 from grocery import add_checklist, grocery_page, read_recipe
+from measure import measuring_panel
 from scale import add_scaling
 
 ROOT = Path(__file__).resolve().parent
@@ -302,6 +304,12 @@ def ingredient_lines(text):
     return lines
 
 
+def step_lines(text):
+    """The numbered lines under "## Steps"."""
+    steps = text.partition("\n## Steps")[2].partition("\n## ")[0]
+    return re.findall(r"^\d+\. (.*)$", steps, flags=re.MULTILINE)
+
+
 def ingredient_name(line):
     """The line without its leading amount: "1/4 cup plus 3 tablespoons water" -> "water"."""
     match = QUANTITY.match(line)
@@ -374,7 +382,7 @@ def build():
         body, script = recipe_body(text, source, title)
         body, scale_script = add_scaling(body)
         records = read_recipe(ingredient_lines(text), slug)
-        body = add_checklist(body, records, slug)
+        body = add_checklist(body, records, slug, measuring_panel(ingredient_lines(text), step_lines(text)))
         script += scale_script + GROCERY_SCRIPT
         groceries.append((title, slug, records))
         page = PAGE.format(title=html.escape(title), body=body, footer=RECIPE_FOOTER.format(slug=slug) + script)

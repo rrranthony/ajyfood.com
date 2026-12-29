@@ -175,12 +175,19 @@ TOOLS = """<h2>Ingredients</h2>
 <div class="check-tools" data-slug="{slug}" hidden>
 <button type="button" data-mode="shop">Grocery list</button>
 <button type="button" data-mode="gather">Check off</button>
-<div class="check-bar" hidden><p role="status"></p><button type="button" class="quiet">Cancel</button><button type="button" class="main"></button></div>
+{button}{measures}<div class="check-bar" hidden><p role="status"></p><button type="button" class="quiet">Cancel</button><button type="button" class="main"></button></div>
 </div>"""
 
 
-def add_checklist(body, records, slug):
-    """Tag each ingredient on a recipe page with its id and add the two buttons."""
+MEASURES_BUTTON = (
+    '<button type="button" class="measures-toggle" aria-expanded="false" aria-controls="measures">'
+    "Measuring cups &amp; spoons</button>\n"
+)
+
+
+def add_checklist(body, records, slug, measures=""):
+    """Tag each ingredient on a recipe page with its id and add the buttons.
+    `measures` is the list from measure.py, or "" for no button."""
     before, heading, rest = body.partition("<h2>Ingredients</h2>")
     ingredients, next_heading, after = rest.partition("<h2>")
     if not heading or ingredients.count("<li>") != len(records):
@@ -194,7 +201,8 @@ def add_checklist(body, records, slug):
         return f'<li data-line="{html.escape(record["id"])}"{buy}>'
 
     ingredients = re.sub("<li>", tag, ingredients)
-    return before + TOOLS.format(slug=slug) + ingredients + next_heading + after
+    return before + TOOLS.format(slug=slug, button=MEASURES_BUTTON if measures else "",
+                                 measures=measures + "\n" if measures else "") + ingredients + next_heading + after
 
 
 GROCERY_BODY = """<main class="groceries">

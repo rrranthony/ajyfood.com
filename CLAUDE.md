@@ -90,7 +90,8 @@ instruction, treat it as an intake and start without asking:
 
 ## Measuring cups & spoons button
 - Recipe pages have an optional "Measuring cups & spoons" list of the measuring tools to get
-  out before the ingredients. `measure.py` works it out at build time from the
+  out first, above the Ingredients heading (owner: inside it, it read as part of the
+  ingredient list). `measure.py` works it out at build time from the
   Ingredients and Steps, for each quantity button; its docstring has the rules
   (liquid measuring cup from 1/4 cup, butter left out, which sizes the owner has).
 - Recipes with nothing measured get no button. Split view leaves it out.

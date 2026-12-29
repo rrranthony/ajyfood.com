@@ -120,7 +120,7 @@ SPLIT_SCRIPT = """<script>
         .then(function (text) {
           if (request !== latest) return;
           var page = new DOMParser().parseFromString(text, "text/html");
-          page.querySelectorAll("footer, script, .view-toggle, .recipe-table, .scale-bar, .check-tools").forEach(function (node) {
+          page.querySelectorAll("footer, script, .view-toggle, .recipe-table, .scale-bar, .measure-tools, .check-tools").forEach(function (node) {
             node.remove();
           });
           body.innerHTML = page.body.innerHTML;

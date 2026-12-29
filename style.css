@@ -291,6 +291,7 @@ body.table-view {
 }
 
 .check-tools > button,
+.measures-toggle,
 .pick-toggle,
 .add-item button,
 .check-bar .main {
@@ -306,7 +307,7 @@ body.table-view {
 }
 
 .check-tools > button[aria-pressed="true"],
-.check-tools > button[aria-expanded="true"] {
+.measures-toggle[aria-expanded="true"] {
   color: #111;
   background: #eee;
   font-weight: 600;
@@ -314,9 +315,9 @@ body.table-view {
 
 /* Measuring cups and spoons to get out (see measure.py) */
 .measures {
-  flex-basis: 100%;
   display: flex;
   gap: 1.5rem;
+  margin-top: 0.5rem;
 }
 
 .measures h3 {

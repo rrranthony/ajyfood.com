@@ -175,14 +175,16 @@ TOOLS = """<h2>Ingredients</h2>
 <div class="check-tools" data-slug="{slug}" hidden>
 <button type="button" data-mode="shop">Grocery list</button>
 <button type="button" data-mode="gather">Check off</button>
-{button}{measures}<div class="check-bar" hidden><p role="status"></p><button type="button" class="quiet">Cancel</button><button type="button" class="main"></button></div>
+<div class="check-bar" hidden><p role="status"></p><button type="button" class="quiet">Cancel</button><button type="button" class="main"></button></div>
 </div>"""
 
 
-MEASURES_BUTTON = (
-    '<button type="button" class="measures-toggle" aria-expanded="false" aria-controls="measures">'
-    "Measuring cups &amp; spoons</button>\n"
-)
+# Sits above the Ingredients heading, so it doesn't read as part of that list.
+MEASURES = """<div class="measure-tools" hidden>
+<button type="button" class="measures-toggle" aria-expanded="false" aria-controls="measures">Measuring cups &amp; spoons</button>
+{panel}
+</div>
+"""
 
 
 def add_checklist(body, records, slug, measures=""):
@@ -201,8 +203,7 @@ def add_checklist(body, records, slug, measures=""):
         return f'<li data-line="{html.escape(record["id"])}"{buy}>'
 
     ingredients = re.sub("<li>", tag, ingredients)
-    return before + TOOLS.format(slug=slug, button=MEASURES_BUTTON if measures else "",
-                                 measures=measures + "\n" if measures else "") + ingredients + next_heading + after
+    return before + (MEASURES.format(panel=measures) if measures else "") + TOOLS.format(slug=slug) + ingredients + next_heading + after
 
 
 GROCERY_BODY = """<main class="groceries">
